@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPSC Quiz App</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: #f3f6fb;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .quiz-container {
+      background: #fff;
+      width: 90%;
+      max-width: 700px;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      text-align: left;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .question {
+      font-size: 18px;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .option {
+      background: #f9f9f9;
+      padding: 12px 15px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .option:hover {
+      background: #eef5ff;
+      border-color: #6699ff;
+    }
+    .option.correct {
+      background: #d4edda;
+      border-color: #28a745;
+      color: #155724;
+    }
+    .option.wrong {
+      background: #f8d7da;
+      border-color: #dc3545;
+      color: #721c24;
+    }
+    .btn {
+      margin-top: 20px;
+      display: inline-block;
+      padding: 10px 20px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+    .btn:hover {
+      background: #0056b3;
+    }
+    .result {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 20px;
+      text-align: center;
+    }
+    .timer {
+      text-align: right;
+      font-size: 16px;
+      color: #d63333;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>UPSC Quiz</h1>
+    <div class="timer">Time Left: <span id="time">60</span>s</div>
+    <div id="quiz">
+      <div class="question" id="question">Question text</div>
+      <div class="options" id="options"></div>
+      <button class="btn" id="nextBtn">Next</button>
+    </div>
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "Q1. Who was the first Governor-General of India?",
+        options: ["Lord Canning", "Warren Hastings", "Lord Mountbatten", "Robert Clive"],
+        answer: 1
+      },
+      {
+        question: "Q2. Which Article of the Indian Constitution deals with 'Abolition of Untouchability'?",
+        options: ["Article 14", "Article 17", "Article 19", "Article 21"],
+        answer: 1
+      },
+      {
+        question: "Q3. Which river is known as the 'Dakshin Ganga'?",
+        options: ["Narmada", "Godavari", "Krishna", "Kaveri"],
+        answer: 1
+      },
+      {
+        question: "Q4. Who is known as the ‘Father of the Indian Constitution’?",
+        options: ["Mahatma Gandhi", "Jawaharlal Nehru", "B. R. Ambedkar", "Sardar Patel"],
+        answer: 2
+      },
+      {
+        question: "Q5. In which year was the Planning Commission of India established?",
+        options: ["1950", "1951", "1948", "1947"],
+        answer: 0
+      }
+    ];
+
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const nextBtn = document.getElementById("nextBtn");
+    const resultEl = document.getElementById("result");
+    const timerEl = document.getElementById("time");
+
+    let currentQ = 0;
+    let score = 0;
+    let time = 60;
+    let timer;
+
+    function startQuiz() {
+      currentQ = 0;
+      score = 0;
+      time = 60;
+      resultEl.innerHTML = "";
+      nextBtn.style.display = "inline-block";
+      showQuestion();
+      startTimer();
+    }
+
+    function showQuestion() {
+      const q = quizData[currentQ];
+      questionEl.textContent = q.question;
+      optionsEl.innerHTML = "";
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("div");
+        btn.classList.add("option");
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(i, btn);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected, btn) {
+      const q = quizData[currentQ];
+      const options = document.querySelectorAll(".option");
+      if (selected === q.answer) {
+        btn.classList.add("correct");
+        score++;
+      } else {
+        btn.classList.add("wrong");
+        options[q.answer].classList.add("correct");
+      }
+      options.forEach(opt => (opt.onclick = null));
+    }
+
+    nextBtn.onclick = () => {
+      currentQ++;
+      if (currentQ < quizData.length) {
+        showQuestion();
+      } else {
+        endQuiz();
+      }
+    };
+
+    function startTimer() {
+      clearInterval(timer);
+      timer = setInterval(() => {
+        time--;
+        timerEl.textContent = time;
+        if (time <= 0) {
+          endQuiz();
+        }
+      }, 1000);
+    }
+
+    function endQuiz() {
+      clearInterval(timer);
+      document.getElementById("quiz").style.display = "none";
+      nextBtn.style.display = "none";
+      resultEl.innerHTML = `✅ Quiz Finished! <br> Score: ${score}/${quizData.length}`;
+    }
+
+    startQuiz();
+  </script>
+</body>
+</html>
